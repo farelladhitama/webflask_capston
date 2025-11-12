@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Potongan Rambut</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Gaya tambahan untuk halaman detail potongan rambut */
+        .detail-container {
+            flex-grow: 1;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #ffffff;
+        }
+        .detail-header {
+            background-color: #9c27b0;
+            color: white;
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+        }
+        .back-arrow-white {
+            font-size: 1.5em;
+            margin-right: 15px;
+            text-decoration: none;
+            color: white;
+            line-height: 1;
+            transition: opacity 0.2s;
+        }
+        .back-arrow-white:hover {
+            opacity: 0.8;
+        }
+        .preview-box {
+            width: 90%;
+            max-width: 400px;
+            height: 300px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #555;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- Gaya Baru untuk Filter/Gaya (Horizontal Scroll) --- */
+        .filter-section {
+            width: 100%;
+            margin-top: 20px;
+            padding: 10px 0;
+            background-color: #f8f8f8;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .filter-section h4 {
+            text-align: center;
+            color: #4a148c;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .filter-options-container {
+            display: flex;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 0 15px 15px 15px;
+            gap: 15px;
+        }
+        .filter-options-container::-webkit-scrollbar {
+            display: none;
+        }
+        .filter-options-container {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .filter-item {
+            flex-shrink: 0;
+            width: 90px;
+            height: 100px;
+            background-color: white;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 0.8em;
+            color: #555;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+            position: relative;
+            padding-top: 5px;
+        }
+        .filter-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .filter-item.active {
+            border: 2px solid #9c27b0;
+            box-shadow: 0 0 0 3px rgba(156, 39, 176, 0.3);
+            transform: scale(1.02);
+            color: #9c27b0;
+        }
+        .filter-item img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-bottom: 5px;
+            border: 1px solid #eee;
+        }
+        .filter-item .pro-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: #ffc107;
+            color: #333;
+            font-size: 0.6em;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 5px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* --- Tombol Simpan --- */
+        .save-btn {
+            background-color: #4CAF50;
+            width: 80%;
+            max-width: 300px;
+            margin-top: 30px;
+            padding: 15px;
+        }
+        .save-btn:hover {
+            background-color: #43a047;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="detail-header">
+            <a href="{{ url_for('edit_page') }}" class="back-arrow-white">←</a> Detail Potongan Rambut
+        </header>
+
+        <main class="detail-container">
+            <h3>Pilih Gaya Potongan Rambut</h3>
+
+            <div class="preview-box">
+                <p>Preview Potongan Rambut</p>
+            </div>
+
+            <div class="filter-section">
+                <h4>Opsi Potongan Rambut</h4>
+                <div class="filter-options-container">
+                    <!-- Contoh Opsi Potongan Rambut -->
+                    <div class="filter-item active" data-filter="classic">
+                        <img src="https://via.placeholder.com/50/f0f0f0?text=C" alt="Classic">
+                        <span>Classic</span>
+                    </div>
+                    <div class="filter-item" data-filter="undercut">
+                        <img src="https://via.placeholder.com/50/e0e0e0?text=U" alt="Undercut">
+                        <span>Undercut</span>
+                    </div>
+                    <div class="filter-item" data-filter="fade">
+                        <img src="https://via.placeholder.com/50/d0d0d0?text=F" alt="Fade">
+                        <span>Fade</span>
+                    </div>
+                    <div class="filter-item" data-filter="messy">
+                        <img src="https://via.placeholder.com/50/c0c0c0?text=M" alt="Messy">
+                        <span class="pro-badge">PRO</span>
+                        <span>Messy</span>
+                    </div>
+                     <div class="filter-item" data-filter="pompadour">
+                        <img src="https://via.placeholder.com/50/b0b0b0?text=P" alt="Pompadour">
+                        <span class="pro-badge">PRO</span>
+                        <span>Pompadour</span>
+                    </div>
+                    <!-- Tambahkan lebih banyak opsi potongan rambut di sini -->
+                </div>
+            </div>
+
+            <button class="btn save-btn">
+                <span class="icon">💾</span> Terapkan Potongan Rambut
+            </button>
+        </main>
+    </div>
+
+    <script>
+        // Logika untuk menandai item filter yang aktif
+        document.addEventListener('DOMContentLoaded', () => {
+            const filterItems = document.querySelectorAll('.filter-item');
+            filterItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    // Hapus kelas 'active' dari semua item
+                    filterItems.forEach(i => i.classList.remove('active'));
+                    // Tambahkan kelas 'active' ke item yang diklik
+                    item.classList.add('active');
+
+                    // Di sini Anda bisa menambahkan logika untuk menerapkan filter
+                    const selectedFilter = item.getAttribute('data-filter');
+                    console.log('Potongan rambut dipilih:', selectedFilter);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

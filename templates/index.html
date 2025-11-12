@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceApp Web</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            FaceApp
+        </header>
+
+        <main class="content">
+            
+            <img src="{{ url_for('static', filename='main_logo.png') }}" alt="Logo MyHeadStyle" id="main-logo-content">
+            <h2 id="main-title" class="title">Pilih Sumber Gambar</h2>
+            
+            <div id="button-group" class="button-group">
+                <button class="btn camera-btn">
+                    <span class="icon">📷</span> Kamera
+                </button>
+                <button class="btn gallery-btn">
+                    <span class="icon">🖼️</span> Galeri
+                </button>
+            </div>
+            
+            <div id="camera-container" class="camera-view hidden">
+                <video id="camera-preview" autoplay playsinline></video>
+                <button id="snap-button" class="btn gallery-btn snap-btn">
+                    </button>
+            </div>
+        </main>
+        
+        <div id="cloudModal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <h3>Pemrosesan Foto Cloud</h3>
+                <p>Setiap foto yang dipilih untuk pengeditan akan dienkripsi dan disimpan sementara di server cloud untuk pemrosesan gambar dan transformasi wajah.</p>
+                <div class="modal-actions">
+                    <button class="btn modal-btn-cancel" onclick="hideCloudModal(true)">Batalkan</button>
+                    <button class="btn modal-btn-agree" onclick="processPhoto()">Setuju</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stream = null;
+        let currentSource = '';
+        
+        const video = document.getElementById('camera-preview');
+        const snapButton = document.getElementById('snap-button');
+        const buttonGroup = document.getElementById('button-group');
+        const titleElement = document.getElementById('main-title');
+        const cloudModal = document.getElementById('cloudModal');
+        const cameraContainer = document.getElementById('camera-container');
+        const mainLogo = document.getElementById('main-logo-content');
+        const appHeader = document.querySelector('.app-header');
+
+
+        document.querySelector('.camera-btn').addEventListener('click', () => prepareSource('camera'));
+        document.querySelector('.gallery-btn').addEventListener('click', () => prepareSource('gallery'));
+        snapButton.addEventListener('click', takePhoto);
+        
+        function prepareSource(sourceType) {
+            currentSource = sourceType;
+            cloudModal.classList.remove('hidden');
+        }
+
+        function hideCloudModal(isCanceled = false) {
+            cloudModal.classList.add('hidden');
+            if (isCanceled) {
+                currentSource = ''; 
+            }
+        }
+
+        async function processPhoto() {
+            hideCloudModal();
+            
+            if (currentSource === 'camera') {
+                await startCamera(); 
+            } else if (currentSource === 'gallery') {
+                window.location.href = '{{ url_for("processing") }}';
+            }
+        }
+
+        async function startCamera() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('Browser Anda tidak mendukung akses kamera.');
+                resetToMainScreen();
+                return;
+            }
+
+            try {
+                const constraints = { 
+                    video: { 
+                        facingMode: "user", 
+                        width: { ideal: 640 }, 
+                        height: { ideal: 480 } 
+                    } 
+                };
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = stream;
+                
+                // Sembunyikan elemen-elemen di halaman utama
+                buttonGroup.classList.add('hidden');
+                mainLogo.classList.add('hidden'); 
+                
+                // Ganti Judul Utama menjadi 'Kamera Aktif'
+                titleElement.textContent = 'Kamera Aktif';
+                titleElement.style.marginTop = '60px'; 
+                
+                // Sembunyikan header lama ('FaceApp')
+                appHeader.classList.add('hidden');
+                
+                // Tampilkan container kamera
+                cameraContainer.classList.remove('hidden');
+                
+            } catch (err) {
+                console.error("Gagal mengakses kamera: ", err);
+                alert('Akses kamera gagal. Pastikan izin diberikan dan kamera berfungsi.');
+                resetToMainScreen();
+            }
+        }
+
+        function takePhoto() {
+            if (!stream) {
+                alert("Kamera belum aktif sepenuhnya.");
+                return;
+            }
+            
+            // Logika sederhana untuk mengambil foto (canvas)
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // Matikan stream
+            stream.getTracks().forEach(track => track.stop());
+            stream = null; 
+
+            resetToMainScreen();
+            
+            // Redirect ke halaman pemrosesan (loading)
+            window.location.href = '{{ url_for("processing") }}';
+        }
+        
+        function resetToMainScreen() {
+            cameraContainer.classList.add('hidden');
+            appHeader.classList.remove('hidden'); 
+            buttonGroup.classList.remove('hidden'); 
+            mainLogo.classList.remove('hidden'); 
+            titleElement.textContent = 'Pilih Sumber Gambar'; 
+            titleElement.style.marginTop = '0'; 
+        }
+    </script>
+</body>
+</html>
